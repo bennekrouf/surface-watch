@@ -1,4 +1,5 @@
 pub mod captures_panel;
+pub mod checks_panel;
 pub mod engagement_form;
 pub mod engagement_list;
 pub mod findings_panel;

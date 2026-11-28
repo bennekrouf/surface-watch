@@ -13,6 +13,7 @@ use surfacewatch_core::{
     diff::{self, SurfaceDiff},
     discover, findings, licence,
     model::{CaptureProfile, Engagement},
+    probe::{self, CheckKind, ProbeConfig},
     rea, readiness, setup, store,
     surface::Surface,
     watch,
@@ -32,6 +33,7 @@ USAGE:
   surfacewatch-cli import <engagement> <target> <capture-dir> [--repeat-of <capture-id>]
   surfacewatch-cli import-har <engagement> <target> <file.har>
   surfacewatch-cli watch <engagement> <target> [--twice]
+  surfacewatch-cli check <engagement> <target> [--checks unauth[,cors,headers]] [--seed <capture-id>] [--rate <n>] [--json]
   surfacewatch-cli findings <engagement> [--retest] [--export]
   surfacewatch-cli suggest-pages <engagement> <target> [--add]
   surfacewatch-cli export-api0 <engagement> <target> [--forward-identity]
@@ -84,6 +86,7 @@ fn main() -> ExitCode {
         Some("watch") if args.len() >= 3 => {
             cmd_watch(&args[1], &args[2], args.iter().any(|a| a == "--twice"))
         }
+        Some("check") if args.len() >= 3 => cmd_check(&args[1..]),
         Some("licence" | "license") => cmd_licence(&args[1..]),
         Some("mcp") => {
             surfacewatch_core::mcp::serve();
@@ -408,6 +411,94 @@ fn cmd_watch(engagement: &str, target: &str, twice: bool) -> Result<(), String> 
     }
     println!("\nCompared with baseline {baseline}:");
     print_diff(&watch::compare(&dir, &t.origin, &baseline, &c.id)?);
+    Ok(())
+}
+
+fn cmd_check(args: &[String]) -> Result<(), String> {
+    let engagement = &args[0];
+    let target = &args[1];
+    let mut kinds = vec![CheckKind::Unauthenticated];
+    let mut rate = 3u32;
+    let mut seed: Option<String> = None;
+    let mut as_json = false;
+    let mut i = 2;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--checks" => {
+                i += 1;
+                let v = args.get(i).ok_or("--checks needs a value")?;
+                kinds = v
+                    .split(',')
+                    .map(|s| CheckKind::parse(s).ok_or_else(|| format!("unknown check {s:?}")))
+                    .collect::<Result<Vec<_>, _>>()?;
+            }
+            "--seed" => {
+                i += 1;
+                seed = Some(args.get(i).ok_or("--seed needs a value")?.clone());
+            }
+            "--rate" => {
+                i += 1;
+                let v = args.get(i).ok_or("--rate needs a value")?;
+                rate = v
+                    .parse()
+                    .map_err(|_| "--rate must be a whole number".to_string())?;
+            }
+            "--json" => as_json = true,
+            other => return Err(format!("unknown option {other}")),
+        }
+        i += 1;
+    }
+
+    let e = find_engagement(engagement)?;
+    let t = e
+        .targets
+        .iter()
+        .find(|t| &t.id == target)
+        .ok_or_else(|| format!("no target {target:?} in {engagement}"))?;
+
+    let dir = watch::target_dir(engagement, target);
+    let (surface, captures) = watch::merged_surface(&dir, &t.origin)?;
+    let seed_id = seed
+        .or_else(|| captures.last().map(|c| c.id.clone()))
+        .ok_or_else(|| {
+            format!(
+                "{} has no capture to seed from; capture or import one first",
+                t.label
+            )
+        })?;
+
+    // Active requests go out: show who authorised the test, as a capture does.
+    println!("Target {} ({})", t.label, t.origin);
+    println!("Authorised by: {}", e.authorisation);
+
+    let cfg = ProbeConfig {
+        rate_per_sec: rate,
+        ..Default::default()
+    };
+    let run = probe::run_checks(&e, t, &surface, &seed_id, &kinds, &cfg)?;
+
+    if as_json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&run).map_err(|e| e.to_string())?
+        );
+        return Ok(());
+    }
+    for r in &run.results {
+        println!(
+            "{:<12} {} {}  — {}",
+            r.outcome.label(),
+            r.endpoint.method,
+            r.endpoint.path,
+            r.detail
+        );
+    }
+    println!(
+        "\n{} endpoint(s) probed, {} finding(s). Run {} saved.",
+        run.results.len(),
+        run.findings(),
+        run.id
+    );
     Ok(())
 }
 

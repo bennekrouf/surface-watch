@@ -10,7 +10,7 @@ description = "Shared services (REA runner, surface model, diff engine, store) f
 desktop-kit = { path = "../../../desktop-kit" }
 # desktop-kit's requests: the update check, the notice and the licence (see
 # src/kit.rs). The CLI runs them on a runtime of its own (see src/licence.rs).
-reqwest = "0.12"
+reqwest = { version = "0.12", features = ["blocking"] }
 tokio = { version = "1", features = ["rt", "time"] }
 chrono = { version = "0.4", features = ["serde"] }
 dirs = "5"
