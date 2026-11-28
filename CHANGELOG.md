@@ -7,6 +7,15 @@ surface monitor for web pentest engagements, and of its command-line edition,
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added a new 'check' command to the CLI and a corresponding UI panel for active
+  checks on targets. This allows users to run specific checks on targets, such
+  as unauthenticated replay, CORS reflection, and security headers, and view the
+  results in the UI.
+
 ## [0.1.44] - 2026-11-24
 
 ### Changed
