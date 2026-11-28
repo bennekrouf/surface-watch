@@ -1,3 +1,4 @@
+use crate::components::checks_panel::ChecksPanel;
 use crate::components::suggest_panel::SuggestPanel;
 use chrono::{Local, Utc};
 use dioxus::prelude::*;
@@ -210,6 +211,8 @@ pub fn WatchPanel(
                     }
                 }
             }
+
+            ChecksPanel { engagement: engagement.clone(), target: target.clone() }
 
             if suggesting() {
                 SuggestPanel {
