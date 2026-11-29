@@ -53,9 +53,12 @@ fn header<'a>(
         .map(|(_, v)| v.as_str())
 }
 
-/// Re-send each observed GET/OPTIONS endpoint with no credentials. A 2xx is a
-/// lead (reachable unauthenticated); 401/403 or a login redirect is the
-/// protection working.
+/// Re-send each observed GET/OPTIONS endpoint with no credentials. A GET
+/// answered 2xx is a lead (reachable unauthenticated); 401/403 or a login
+/// redirect is the protection working. An OPTIONS answered 2xx is *not* a
+/// lead: a browser always sends the CORS preflight without credentials, so a
+/// 200 there is the normal preflight and proves no unauthenticated data
+/// access — the `CorsReflection` check judges OPTIONS on its own terms.
 pub struct Unauthenticated;
 
 impl Check for Unauthenticated {
@@ -75,7 +78,11 @@ impl Check for Unauthenticated {
     ) -> (ProbeResult, ProbeEvidence) {
         let url = format!("{}{}", origin.trim_end_matches('/'), key.path);
         let exchange = client.fetch(&key.method, &url);
-        let (outcome, detail) = interpret(exchange.status, exchange.evidence.error.as_deref());
+        let (outcome, detail) = interpret_unauth(
+            &key.method,
+            exchange.status,
+            exchange.evidence.error.as_deref(),
+        );
         let result = ProbeResult {
             check: self.kind(),
             endpoint: key.clone(),
@@ -168,6 +175,29 @@ impl Check for SecurityHeaders {
         };
         (result, exchange.evidence)
     }
+}
+
+/// Judge an unauthenticated probe, aware of the method used. A 2xx to an
+/// unauthenticated `OPTIONS` is a normal CORS preflight — the browser always
+/// sends it without credentials, so it is never proof of unauthenticated data
+/// access and must not be a finding. Every other case (any method, or a
+/// non-2xx OPTIONS) is judged by [`interpret`] on status alone.
+fn interpret_unauth(
+    method: &str,
+    status: Option<u16>,
+    error: Option<&str>,
+) -> (ProbeOutcome, String) {
+    if method.eq_ignore_ascii_case("OPTIONS") {
+        if let Some(s) = status {
+            if (200..300).contains(&s) {
+                return (
+                    ProbeOutcome::Expected,
+                    format!("answered {s} to an unauthenticated OPTIONS — a normal CORS preflight, not data access"),
+                );
+            }
+        }
+    }
+    interpret(status, error)
 }
 
 fn interpret(status: Option<u16>, error: Option<&str>) -> (ProbeOutcome, String) {
@@ -287,6 +317,34 @@ mod tests {
     fn a_2xx_without_auth_is_a_finding() {
         let (o, _) = interpret(Some(200), None);
         assert_eq!(o, ProbeOutcome::Finding);
+    }
+
+    #[test]
+    fn an_unauthenticated_options_200_is_a_preflight_not_a_finding() {
+        // An OPTIONS answered 2xx with no credentials is a normal CORS
+        // preflight, not evidence of unauthenticated data access.
+        assert_eq!(
+            interpret_unauth("OPTIONS", Some(200), None).0,
+            ProbeOutcome::Expected
+        );
+        assert_eq!(
+            interpret_unauth("OPTIONS", Some(204), None).0,
+            ProbeOutcome::Expected
+        );
+        // A GET answered 2xx without auth is still a real lead.
+        assert_eq!(
+            interpret_unauth("GET", Some(200), None).0,
+            ProbeOutcome::Finding
+        );
+        // A non-2xx OPTIONS falls through to the normal status interpretation.
+        assert_eq!(
+            interpret_unauth("OPTIONS", Some(401), None).0,
+            ProbeOutcome::Expected
+        );
+        assert_eq!(
+            interpret_unauth("OPTIONS", Some(404), None).0,
+            ProbeOutcome::Inconclusive
+        );
     }
 
     #[test]
