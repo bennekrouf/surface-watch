@@ -7,6 +7,14 @@ surface monitor for web pentest engagements, and of its command-line edition,
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Clarifies that a 200 response to an OPTIONS request during unauthenticated
+  checks is a normal CORS preflight and does not indicate unauthenticated data
+  access. This helps in accurately interpreting the results of such checks.
+
 ## [0.1.45] - 2026-11-28
 
 ### Added
