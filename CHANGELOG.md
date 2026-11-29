@@ -7,6 +7,14 @@ surface monitor for web pentest engagements, and of its command-line edition,
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added inline help popovers to explain features and their usage. These popovers
+  appear next to features in the UI, providing a brief explanation of why the
+  feature exists and how to use it.
+
 ## [0.1.46] - 2026-11-29
 
 ### Fixed
