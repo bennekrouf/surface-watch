@@ -1,4 +1,5 @@
 use crate::components::checks_panel::ChecksPanel;
+use crate::components::help::Help;
 use crate::components::suggest_panel::SuggestPanel;
 use chrono::{Local, Utc};
 use dioxus::prelude::*;
@@ -208,6 +209,10 @@ pub fn WatchPanel(
                         } else {
                             "Capture now"
                         }
+                    }
+                    Help {
+                        why: "Each build can add endpoints, parameters or third-party scripts. New surface is where new risk hides. This watches it across builds.",
+                        how: "Click Capture now for a baseline. Deploy, then capture again. Pick two captures to see what changed. Import HAR adds flows the crawl cannot reach.",
                     }
                 }
             }

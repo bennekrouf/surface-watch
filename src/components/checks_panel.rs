@@ -6,6 +6,7 @@
 //! and it does nothing until the operator clicks. The heavy work runs on a
 //! blocking task so the UI stays responsive.
 
+use crate::components::help::Help;
 use chrono::Utc;
 use dioxus::prelude::*;
 use surfacewatch_core::{
@@ -79,19 +80,25 @@ pub fn ChecksPanel(engagement: Engagement, target: Target) -> Element {
                         "Sends GET/OPTIONS of its own to settle the passive leads: unauthenticated replay, CORS reflection, security headers."
                     }
                 }
-                button {
-                    class: "btn",
-                    disabled: running || !window_open,
-                    title: if window_open {
-                        "Re-send observed read-only endpoints under controlled conditions"
-                    } else {
-                        "Active checks are refused outside the engagement's test window"
-                    },
-                    onclick: run_checks,
-                    if running {
-                        "Running…"
-                    } else {
-                        "Run checks"
+                div { class: "row",
+                    button {
+                        class: "btn",
+                        disabled: running || !window_open,
+                        title: if window_open {
+                            "Re-send observed read-only endpoints under controlled conditions"
+                        } else {
+                            "Active checks are refused outside the engagement's test window"
+                        },
+                        onclick: run_checks,
+                        if running {
+                            "Running…"
+                        } else {
+                            "Run checks"
+                        }
+                    }
+                    Help {
+                        why: "A capture only records traffic. It cannot tell if an endpoint is actually protected. These checks send a few requests to settle that.",
+                        how: "Click Run checks. It replays read-only endpoints with no auth, from a foreign origin, and inspects security headers. Findings are leads to confirm, not verdicts. Runs only inside the test window.",
                     }
                 }
             }
