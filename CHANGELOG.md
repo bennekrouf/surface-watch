@@ -7,6 +7,15 @@ surface monitor for web pentest engagements, and of its command-line edition,
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The MCP window now adds SurfaceWatch to Cursor and Hermes too, beside ChatGPT
+  (through Codex), Claude and Claude Code, and says why Grok Bot can't reach
+  it: Grok Bot runs on a computer of its own in the cloud. VS Code is no
+  longer listed.
+
 ## [0.1.47] - 2026-11-29
 
 ### Added
