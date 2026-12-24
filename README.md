@@ -23,11 +23,14 @@ Runs fully local. No LLM is involved.
 
 ## Install
 
-| Platform | Download |
+Download the build for your platform from
+[SurfaceWatch's page](https://mayorana.ch/en/apps/surfacewatch), after a free sign-in.
+
+| Platform | Install |
 |---|---|
-| **macOS** (Apple Silicon) | [`surfacewatch-macos-arm64.dmg`](https://mayorana.ch/downloads/surfacewatch/latest/surfacewatch-macos-arm64.dmg): open it, drag **SurfaceWatch** to Applications. Signed and notarized. |
-| **Windows** | [`surfacewatch-setup.exe`](https://mayorana.ch/downloads/surfacewatch/latest/surfacewatch-setup.exe): run the installer (no admin rights needed). |
-| **Linux** (x86_64) | `curl -L https://mayorana.ch/downloads/surfacewatch/latest/surfacewatch-linux-x86_64.tar.gz \| tar xz && cd surfacewatch-linux-x86_64 && sudo ./setup-linux.sh && ./surfacewatch` |
+| **macOS** (Apple Silicon) | `surfacewatch-macos-arm64.dmg`: open it, drag **SurfaceWatch** to Applications. Signed and notarized. |
+| **Windows** | `surfacewatch-setup.exe`: run the installer (no admin rights needed). |
+| **Linux** (x86_64) | `surfacewatch-linux-x86_64.tar.gz`: in the folder you saved it to, run `tar xzf surfacewatch-linux-x86_64.tar.gz && cd surfacewatch-linux-x86_64 && sudo ./setup-linux.sh && ./surfacewatch` |
 
 The `surfacewatch-cli` command line for each platform is attached to every
 [release](https://mayorana.ch/en/apps/surfacewatch/releases). The app tells
@@ -101,5 +104,7 @@ OWASP Juice Shop v19.0.0 and v20.3.0.
 
 [PolyForm Noncommercial 1.0.0](LICENSE): free for personal use, research and
 non-profit organisations. Commercial use, including a consultant using it on
-client work, needs a commercial licence: <https://mayorana.ch/en/contact>.
+client work, needs [SurfaceWatch Pro](https://mayorana.ch/en/apps/surfacewatch),
+bought on SurfaceWatch's page; it also lifts the free version's limit of one
+engagement.
 The name and icons are covered by [TRADEMARK.md](TRADEMARK.md).
